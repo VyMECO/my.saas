@@ -135,3 +135,7 @@ curl -s -X POST -H 'Content-Type: application/json' \
 ```
 
 Expected: `{"status":"success","value":""}`
+
+---
+
+_Branch verification comment for `chore/test-aurelio`._
