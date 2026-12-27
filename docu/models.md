@@ -112,15 +112,21 @@ module Mass
 end
 ```
 
-Then require the model from the extension loader `extensions/mass.notes/lib/skeletons.rb`:
+#### 1.3 Require Every Model File In The Extension
+
+Every model file of an extension **must** be required in the extension's `lib/skeletons.rb` (`extensions/<extension>/lib/skeletons.rb`). My.SaaS only loads that file during boot (`app.rb` requires `extensions/<name>/lib/skeletons` for every appended extension); a model file that is not required there is never loaded.
 
 ```ruby
+# extensions/mass.notes/lib/skeletons.rb
+
 require 'extensions/mass.notes/models/skeleton/note'
+# require 'extensions/mass.notes/models/skeleton/note_tag'
+# ... require every other model in extensions/mass.notes/models/skeleton/
 ```
 
-`app.rb` loads `extensions/<name>/lib/skeletons` for every appended extension during boot.
+Add a `require` line for every new model file (models, join tables and any other `Sequel::Model` class) in the extension.
 
-#### 1.3 Load Test Fixtures
+#### 1.4 Load Test Fixtures
 
 The rest of this guide assumes `account` is an `Account` instance and `user` is a `User` that belongs to that account:
 
@@ -142,7 +148,7 @@ puts user.id.guid?
 # => true
 ```
 
-#### 1.4 Create, Find and Query
+#### 1.5 Create, Find and Query
 
 `insert` validates the hash, assigns `id`, `create_time`, `update_time` and returns the saved model. Keys in `h` must be strings, matching Sinatra's `params`:
 
@@ -797,4 +803,4 @@ puts Mass::Task.tristate_code(:no)
 6. **`status_code(nil)`:** `Status.status_code`, `DomainProtocol.domain_protocols_code` and `Tristate.tristate_code` call `key.to_sym`; passing `nil` raises `NoMethodError`. Guard optional values with `if h['status']` as shown in the example models.
 7. **`normalize_domain`:** strips scheme, `www.`, query, fragment and trailing slash, but keeps any path segment (see Known limitation in section 4.8).
 8. **Naming uniqueness:** `naming_errors` validates presence, string type and length; uniqueness is not enforced by the helper in the current implementation.
-9. **Module loading:** models live under `extensions/<extension>/models/skeleton/` and are required by the extension's `lib/skeletons.rb`. My.SaaS requires all extension `lib/skeletons.rb` files during boot.
+9. **Module loading:** every model file under `extensions/<extension>/models/skeleton/` must be explicitly required in `extensions/<extension>/lib/skeletons.rb`. My.SaaS requires all extension `lib/skeletons.rb` files during boot; model files not required there are not loaded.
