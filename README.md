@@ -40,7 +40,7 @@ platform to develop your own Software as a Service (SaaS).
 - [Sandbox Flag](./docu/sandbox-flag.md)
 - [Data CleanUp](./docu/data-cleanup.md)
 - [Extensibility](./docu/extensibility.md)
-- Funnel Setup 
+- [Funnel Setup](./docu/funnel-setup.md)
 - [UI Components](./docu/ui-components.md)
 - Models
 - Filters
