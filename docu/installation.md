@@ -14,38 +14,38 @@ Follow the steps below on a **fresh** installation of **Ubuntu 22.04**.
 
 ### 1. Install the `saas` command
 
-You need to [install the BlackOps's `saas` commnad](https://github.com/leandrosardi/blackops?tab=readme-ov-file#install-the-saas-command) in your local environment.
+You need to [install the BlackOps's `saas` command](https://github.com/VyMECO/blackops?tab=readme-ov-file#install-the-saas-command) in your local environment.
 
 ```
-wget https://github.com/leandrosardi/blackops/raw/refs/heads/main/bin/saas--ubuntu-22.04
+wget https://github.com/VyMECO/blackops/raw/refs/heads/main/bin/saas--ubuntu-22.04
 sudo mv ./saas--ubuntu-22.04 /usr/bin/saas
-sudo chmod 777 /usr/bin/saas
+sudo chmod 755 /usr/bin/saas
 ```
 
 ### 2. Download the `BlackOpsFile`
 
 This is a basic configuration for installing a local environment.
 
-If you want to know more about `BlackOpsFile`, refer to [this tutorial](https://github.com/leandrosardi/blackops?tab=readme-ov-file#3-configuration-files).
+If you want to know more about `BlackOpsFile`, refer to [this tutorial](https://github.com/VyMECO/blackops?tab=readme-ov-file#3-configuration-files).
 
 ```
 cd ~ && \
-wget https://raw.githubusercontent.com/leandrosardi/my.saas/refs/heads/main/BlackOpsFile
+wget https://raw.githubusercontent.com/VyMECO/my.saas/refs/heads/main/BlackOpsFile
 ```
 
 ### 3. Download Required Operations
 
-Some `.op` files are required to install **My.SaaS** using [BlackOps](https://github.com/leandrosardi/blackops).
+Some `.op` files are required to install **My.SaaS** using [BlackOps](https://github.com/VyMECO/blackops).
 
 ```
 cd ~ && \
-wget https://raw.githubusercontent.com/leandrosardi/blackops/refs/heads/main/ops/hostname.op && \
-wget https://raw.githubusercontent.com/leandrosardi/blackops/refs/heads/main/ops/mysaas.install.ubuntu_22_04.base.op && \
-wget https://raw.githubusercontent.com/leandrosardi/blackops/refs/heads/main/ops/mysaas.install.ubuntu_22_04.postgresql.op && \
-wget https://raw.githubusercontent.com/leandrosardi/blackops/refs/heads/main/ops/mysaas.install.ubuntu_22_04.service.op && \
-wget https://raw.githubusercontent.com/leandrosardi/blackops/refs/heads/main/ops/mysaas.deploy.base.op && \
-wget https://raw.githubusercontent.com/leandrosardi/blackops/refs/heads/main/ops/mysaas.start.op && \
-wget https://raw.githubusercontent.com/leandrosardi/blackops/refs/heads/main/ops/mysaas.stop.op
+wget https://raw.githubusercontent.com/VyMECO/blackops/refs/heads/main/ops/hostname.op && \
+wget https://raw.githubusercontent.com/VyMECO/blackops/refs/heads/main/ops/mysaas.install.ubuntu_22_04.base.op && \
+wget https://raw.githubusercontent.com/VyMECO/blackops/refs/heads/main/ops/mysaas.install.ubuntu_22_04.postgresql.op && \
+wget https://raw.githubusercontent.com/VyMECO/blackops/refs/heads/main/ops/mysaas.install.ubuntu_22_04.service.op && \
+wget https://raw.githubusercontent.com/VyMECO/blackops/refs/heads/main/ops/mysaas.deploy.base.op && \
+wget https://raw.githubusercontent.com/VyMECO/blackops/refs/heads/main/ops/mysaas.start.op && \
+wget https://raw.githubusercontent.com/VyMECO/blackops/refs/heads/main/ops/mysaas.stop.op
 ```
 
 ### 4. Setup the Environment Variable `MYSAAS_ROOT_PASSWORD`

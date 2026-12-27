@@ -55,7 +55,7 @@ BlackOps.add_node({
 If you change a node attribute, rerun deployment so the template is regenerated with the fresh values.
 
 ```
-saas deploy --node=web
+saas deploy --config=./BlackOpsFile --node=web
 ```
 
 ### 3. Secrets Management

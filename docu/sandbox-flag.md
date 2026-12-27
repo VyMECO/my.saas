@@ -48,12 +48,14 @@ ruby notifier.rb
 
 The `.sandbox` file is widely used in `MySaaSFile` to switch configurations in different environments.
 
-- For example: The very first constants in `MySaaSFile` gate whether you serve `127.0.0.1` internally or emit production domains by checking `BlackStack.sandbox?` on `APP_DOMAIN`, `COMPANY_URL`, and each `CS_HOME_PAGE_*` value so local requests never leak live URLs.
+- For example: You can gate the first constants in `MySaaSFile` with `BlackStack.sandbox?` so you serve `127.0.0.1` internally and never leak live URLs in local requests:
 
 ```ruby
 APP_DOMAIN = BlackStack.sandbox? ? '127.0.0.1' : '!!domain'
 CS_HOME_PAGE_PROTOCOL = BlackStack.sandbox? ? 'http' : 'https'
 ```
+
+Note: In the current `MySaaSFile` template, those `BlackStack.sandbox?` switches for `APP_DOMAIN`, `COMPANY_URL`, and `CS_HOME_PAGE_*` are commented out and local values (`127.0.0.1`, `http`, `3000`) are assigned directly. Uncomment or replace them when you deploy to a production domain.
 
 ### 3. Checking `.sandbox` to Enable BreakPoints
 

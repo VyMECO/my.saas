@@ -1,4 +1,4 @@
-![GitHub issues](https://img.shields.io/github/issues/leandrosardi/my.saas) ![GitHub](https://img.shields.io/github/license/leandrosardi/my.saas) ![GitHub tag (latest by date)](https://img.shields.io/github/v/tag/leandrosardi/my.saas) ![GitHub last commit](https://img.shields.io/github/last-commit/leandrosardi/my.saas)
+![GitHub issues](https://img.shields.io/github/issues/VyMECO/my.saas) ![GitHub](https://img.shields.io/github/license/VyMECO/my.saas) ![GitHub tag (latest by date)](https://img.shields.io/github/v/tag/VyMECO/my.saas) ![GitHub last commit](https://img.shields.io/github/last-commit/VyMECO/my.saas)
 
 ```
   /\ "-./  \   /\ \_\ \   /\  ___\   /\  __ \   /\  __ \   /\  ___\
@@ -70,6 +70,8 @@ _(pending to write documentation)_
 
 The steps below were tested end-to-end on this machine (Ubuntu + Ruby 3.1.2 + PostgreSQL 14).
 
+The commands below assume the repository is at `~/my.saas`. If you cloned it somewhere else, replace `~/my.saas` with your local path.
+
 1. Install gems locally in the repository:
 
 ```bash
@@ -85,7 +87,7 @@ cd ~/my.saas
 cp MySaaSFile config.rb
 ```
 
-Then edit placeholders in `config.rb` for local DB usage (`db_url`, `db_port`, `db_name`, `db_user`, `db_password`), `SESSION_SECRET`, and email placeholders.
+Then edit the active placeholders in `config.rb` for local DB usage (`!!postgres_url`, `!!postgres_port`, `!!postgres_database`, `!!postgres_username`, `!!postgres_password`), `!!session_secret`, and `!!su_api_key`. For the local quickstart, set `SU_API_KEY` to the seed super-user API key `4db9d88c-dee9-4b5a-8d36-134d38e9f763` so `SU_API_KEY` matches the seeded account. Edit the email placeholders only if you enable the transactional-email block.
 
 3. Prepare local PostgreSQL database:
 
@@ -110,6 +112,8 @@ cd ~/my.saas
 export RUBYLIB=~/my.saas
 bundle exec ruby app.rb config=./config.rb port=3000
 ```
+
+If port `3000` is already in use, pass another port (for example `port=3001`) and use that port in the URLs below.
 
 6. Open:
 

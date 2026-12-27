@@ -30,7 +30,7 @@ What this does:
 1. Re-clones the same extension repository into extensions/<slug>.
 2. Adds the new route(s) in app.rb under /settings/<screen>.
 3. Creates missing view stubs in views/<screen>.erb.
-4. Creates a commit inside the extension repository.
+4. Creates a commit inside the extension repository and pushes it to origin (unless `--skip-push` is used).
 
 Important:
 
@@ -57,6 +57,8 @@ export GITHUB_TOKEN='<token>'
 ```
 
 ### 4. Tables
+
+The snippets below assume the route/view defines `q`, `from_row`, `to_row`, `total_rows`, `page_number`, `total_pages`, and the status helpers `status_color`/`status_label` (as the core list views do). Adapt or replace those names to match your extension.
 
 Use this base structure for list views:
 

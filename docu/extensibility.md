@@ -1,6 +1,6 @@
 ## Extensibility
 
-Never fork or modify the [My.SaaS repository](https://github.com/leandrosardi/my.saas) directly for business features.
+Never fork or modify the [My.SaaS repository](https://github.com/VyMECO/my.saas) directly for business features.
 
 Create your features as independent extensions so you can keep upgrading MySaaS core without painful merges.
 
@@ -46,7 +46,9 @@ What this command does:
 4. Replaces template placeholders in files and folder names.
 5. Optionally injects screen routes into `app.rb` and creates `.erb` stubs in `views/`.
 6. Creates an initial commit.
-7. Pushes to your fork.
+7. Pushes the initial commit to your fork (unless `--skip-push` is used).
+
+> **Known issues (current `add-extension.rb`):** on some environments the script fails with `TypeError: no implicit conversion of nil into String` from `Open3.capture3(..., chdir: nil)` inside `run_cmd`. In addition, `replace_placeholders` walks the `.git/` directory, which can corrupt `.git/index` when placeholder-named folders exist (for example `public/<![...]>`). These command examples require those glitches to be fixed first.
 
 ### 3. Prerequisites
 
@@ -177,12 +179,12 @@ Choose another slug or run with `--force`.
 
 Run with `--skip-fork`.
 
-### Repository path is not `~/my.saas`
+### Repository path is not the MySaaS root
 
-Either:
+`add-extension.rb` requires the current working directory to contain `MySaaSFile` (it does not need to be `~/my.saas`). Either:
 
-1. Run from your actual MySaaS root folder, or
-2. Use `--target-dir` explicitly.
+1. Run from your actual MySaaS root folder (where `MySaaSFile` exists), or
+2. Use `--target-dir` explicitly for the destination folder.
 
 ### 12. Quick Checklist
 

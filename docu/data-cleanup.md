@@ -40,6 +40,8 @@ export RUBYLIB=~/my.saas
 ruby drainer.rb
 ```
 
+The step examples in sections 2-5 use tables such as `trigger` and `rule_instance` that belong to apps with the corresponding extensions installed; adapt the table and column names to your schema.
+
 ### 2. Custom DataSet Functions
 
 Complex joins can be handled with `:dataset_function` just like the `invoice_item` step shown here:
@@ -125,11 +127,9 @@ By default, it selects accounts with no logins or transactions within the last `
 ```ruby
 BlackStack::Drainer.set(
 	account_auto_delete: lambda { |limit:, days:|
-		DB[:account]
-			.where(delete_time: nil)
-			.where(Sequel.lit("last_login < NOW() - INTERVAL '#{days} days'"))
+		BlackStack::Drainer.default_account_auto_delete_dataset(days: days)
 			.limit(limit)
-			.select_map(:id)
+			.all.map { |r| r[:id] }
 	}
 )
 ```
@@ -147,4 +147,6 @@ BlackStack::Drainer.set(
   }
 )
 ```
+
+Note: in the current version, `BlackStack::Drainer.set` does not accept the `:after_draining_hook` keyword yet (it raises `ArgumentError: unknown keyword: :after_draining_hook`). The hook is stored in the drainer setup hash and invoked by `BlackStack::Drainer.run`, so this example requires the pending fix in `Drainer.set`.
 
