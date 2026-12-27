@@ -42,7 +42,7 @@ platform to develop your own Software as a Service (SaaS).
 - [Extensibility](./docu/extensibility.md)
 - [Funnel Setup](./docu/funnel-setup.md)
 - [UI Components](./docu/ui-components.md)
-- Models
+- [Models](./docu/models.md)
 - Filters
 - Advanced Extension Configurations
 - User Preferences
