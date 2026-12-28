@@ -43,6 +43,7 @@ platform to develop your own Software as a Service (SaaS).
 - [Funnel Setup](./docu/funnel-setup.md)
 - [UI Components](./docu/ui-components.md)
 - [Models](./docu/models.md)
+- [API Publishing](./docu/api_publishing.md)
 - [API Stubs](./docu/api_stubs.md)
 - User Preferences
 - Transactional Emails
