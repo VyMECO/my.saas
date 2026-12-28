@@ -45,7 +45,7 @@ platform to develop your own Software as a Service (SaaS).
 - [Models](./docu/models.md)
 - [API Publishing](./docu/api_publishing.md)
 - [API Stubs](./docu/api_stubs.md)
-- User Preferences
+- [User Preferences](./docu/user_preferences.md)
 - Transactional Emails
 
 _(pending to write documentation)_
