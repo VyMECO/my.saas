@@ -5,7 +5,7 @@ API Stubs connect My.SaaS models to remote clients in two halves:
 - **Server side:** an extension registers its `Sequel::Model` classes with `BlackStack::API.set_server(classes: { ... })`. The My.SaaS core then exposes the generic JSON endpoints under `/api1.0/:object/...` (insert, update, upsert, page, get, delete, etc.).
 - **Client side:** stub classes inherit from `BlackStack::Base` (defined in `blackstack-core`) and implement `self.object_name`. `BlackStack::Base` calls `BlackStack::API.post`, which sends JSON requests to the endpoints registered on the server.
 
-`mass-client` ships the base-line stubs for the ConnectionSphere objects (leads, companies, tags, profiles, outreach, etc.) and their first-line specializations. This guide explains how to register new objects, configure the client, implement and use stub classes, and where the code lives.
+This guide explains how to configure the client, define stub classes, call the My.SaaS API, and where extension stub files live.
 
 - [1. Quick Start](#1-quick-start)
 - [2. Client Setup](#2-client-setup)
@@ -14,9 +14,8 @@ API Stubs connect My.SaaS models to remote clients in two halves:
 - [5. `BlackStack::Base` Reference](#5-blackstackbase-reference)
 - [6. Server API Endpoints](#6-server-api-endpoints)
 - [7. Server-Side Registration](#7-server-side-registration)
-- [8. `mass-client` Stubs](#8-mass-client-stubs)
-- [9. Extension `lib/stubs.rb`](#9-extension-libstubsrb)
-- [10. Technical Reference](#10-technical-reference)
+- [8. Extension `lib/stubs.rb`](#8-extension-libstubsrb)
+- [9. Technical Reference](#9-technical-reference)
 
 ### 1. Quick Start
 
@@ -38,7 +37,7 @@ The key (`:note`) is the `:object` segment used in URL paths: `/api1.0/note/inse
 
 #### 1.2 Client: Configure the Connection
 
-Use `mass-client` (`Mass.set`) or configure `BlackStack::API` directly:
+Configure `BlackStack::API` directly:
 
 ```ruby
 require 'blackstack-core'
@@ -100,45 +99,6 @@ puts note.desc['body']
 | `api_port:` | `nil` | Server port. Set it explicitly; a `nil` port produces `http://host:/...`. |
 | `backtrace:` | `false` | Ask the server to include exception backtraces in error responses. |
 
-#### 2.2 `Mass.set` (`mass-client`)
-
-```ruby
-require 'mass-client'
-
-Mass.set(
-    api_key: '4db9d88c-dee9-4b5a-8d36-134d38e9f763',
-    api_url: 'http://127.0.0.1',
-    api_port: 3001,
-    backtrace: false,
-    download_path: ['/tmp'],
-    my_s3_url: 'http://127.0.0.1:4567',
-    my_s3_api_key: 'test_api_key_123',
-)
-
-puts Mass.download_path.inspect
-# => ["/tmp"]
-puts Mass.my_s3_url
-# => http://127.0.0.1:4567
-```
-
-`download_path` accepts a non-empty string or an array of non-empty strings; anything else raises `ArgumentError`:
-
-```ruby
-begin
-    Mass.set(
-        api_key: '4db9d88c-dee9-4b5a-8d36-134d38e9f763',
-        api_url: 'http://127.0.0.1',
-        api_port: 3001,
-        download_path: 123,
-    )
-rescue ArgumentError => e
-    puts e.message
-end
-# => The parameter 'download_path' must be a string or an array of strings.
-```
-
-`Mass.set` also accepts `subaccount:` (the name of a sub-account). When provided, the client calls `POST /api1.0/resolve/get.json` to replace the base credentials with the sub-account API key/URL/port. In the core My.SaaS schema the `SubAccount` model lives in the `mass.account` extension; without it, this lookup fails.
-
 ### 3. Defining A Stub
 
 A minimal stub only implements `self.object_name`:
@@ -153,25 +113,33 @@ module Mass
 end
 ```
 
-`BlackStack::Base` provides `initialize(h)` (stores the JSON hash in `desc`) and `child_class_instance` (returns `self` by default). Override `child_class_instance` to specialize the instance based on the descriptor, as `Mass::Profile` does:
+`BlackStack::Base` provides `initialize(h)` (stores the JSON hash in `desc`) and `child_class_instance` (returns `self` by default). Override `child_class_instance` to specialize the instance based on the descriptor:
 
 ```ruby
-puts Mass::Profile.new({
-    'profile_type' => 'ProfileAPI',
-    'profile_type_desc' => {'name' => 'ProfileAPI'},
-}).child_class_instance.class
-# => Mass::ProfileAPI
-puts Mass::ProfileAPI.superclass
-# => Mass::Profile
-puts Mass::ProfileMTA.superclass
-# => Mass::Profile
-puts Mass::ProfileRPA.superclass
-# => Mass::Profile
+module Mass
+    class Note < BlackStack::Base
+        def self.object_name
+            'note'
+        end
+
+        def child_class_instance
+            desc['kind'] == 'special' ? SpecialNote.new(desc) : self
+        end
+    end
+
+    class SpecialNote < Note
+    end
+end
+
+puts Mass::Note.new({'kind' => 'special'}).child_class_instance.class
+# => Mass::SpecialNote
+puts Mass::Note.new({'kind' => 'plain'}).child_class_instance.class
+# => Mass::Note
 ```
 
 ### 4. Calling The API
 
-With `Mass.set` or `BlackStack::API.set_client` configured:
+With `BlackStack::API.set_client` configured:
 
 ```ruby
 note = Mass::Note.upsert({
@@ -321,82 +289,9 @@ puts BlackStack::API.classes[:dummy] == DummyModel
 
 In an extension, place the registration in `extensions/<extension>/app.rb`; My.SaaS requires every extension `app.rb` at boot. Each registered class must implement the standard model methods described in [Models](models.md).
 
-### 8. `mass-client` Stubs
+### 8. Extension `lib/stubs.rb`
 
-`mass-client` (`~/code1/extras/mass-client/lib/mass-client.rb`) requires `blackstack-core` and defines `Mass.set` plus stub classes in `lib/base-line/` and `lib/first-line/`.
-
-#### 8.1 Base-Line Stubs
-
-Each base-line class inherits `BlackStack::Base` and only overrides `self.object_name` (plus special initializers where noted):
-
-| Class | `object_name` |
-| --- | --- |
-| `Mass::AIAgent` | `ai_agent` |
-| `Mass::Channel` | `channel` |
-| `Mass::Company` | `company` |
-| `Mass::ConnectionCheck` | `connectioncheck` |
-| `Mass::DataType` | `data_type` |
-| `Mass::Enrichment` | `enrichment` |
-| `Mass::EnrichmentType` | `enrichment_type` |
-| `Mass::Event` | `event` |
-| `Mass::Headcount` | `headcount` |
-| `Mass::InboxCheck` | `inboxcheck` |
-| `Mass::Industry` | `industry` |
-| `Mass::Job` | `job` |
-| `Mass::Lead` | `lead` |
-| `Mass::Location` | `location` |
-| `Mass::Outreach` | `outreach` |
-| `Mass::OutreachType` | `outreach_type` |
-| `Mass::Profile` | `profile` |
-| `Mass::ProfileType` | `profile_type` |
-| `Mass::Request` | `request` |
-| `Mass::Revenue` | `revenue` |
-| `Mass::Rule` | `rule` |
-| `Mass::Source` | `source` |
-| `Mass::SourceType` | `source_type` |
-| `Mass::Tag` | `tag` |
-| `Mass::Unsubscribe` | `unsubscribe` |
-
-Example using the built-in `Mass::Tag` stub (the server must expose a `tag` object):
-
-```ruby
-tag = Mass::Tag.upsert({'name' => 'testing', 'color_code' => 'orange'})
-puts tag.class
-# => Mass::Tag
-puts tag.desc['name']
-# => testing
-puts tag.desc['color_code']
-# => orange
-puts Mass::Tag.page(page: 1, limit: 10).map { |o| o.desc['name'] }.include?('testing')
-# => true
-```
-
-Special base-line classes:
-
-- `Mass::Profile`: resolves `type` from `profile_type_desc`; `child_class_instance` maps `desc['profile_type']` to `Mass::<profile_type>`; provides `running?`, `inboxcheck`, `connectioncheck`, and cloud upload helpers (`upload_file_to_s3`, `create_s3_folder`, `download_image`, `download_image_0`).
-- `Mass::Outreach`: initializes `type`, `profile`, `lead`, `company`, `profile_type`; `child_class_instance` maps `desc['outreach_type']` to `Mass::<outreach_type>`.
-- `Mass::Enrichment`: initializes `type`, `profile`, `lead`, `company`, `profile_type`; `child_class_instance` maps `desc['enrichment_type']` to `Mass::<enrichment_type>`; `do(logger:)` is a placeholder to override.
-- `Mass::Job`: initializes `profile` and `source`; overrides `upsert` to submit `events` individually; `do` delegates to `source.do`; `can_download_images?` checks profile/source flags.
-- `Mass::ConnectionCheck` / `Mass::InboxCheck`: resolve `profile` with `Mass::Profile.get(id_profile)`.
-- `Mass::Request`: `perform(l)`, `start_browser(l)`, `stop_browser(l)` helpers.
-
-#### 8.2 First-Line Stubs
-
-`first-line/` contains subclasses of `Mass::Profile` for specific access types:
-
-- `Mass::ProfileAPI < Mass::Profile` (stub currently empty; override as needed for API access profiles).
-- `Mass::ProfileMTA < Mass::Profile` (IMAP `inboxcheck` implementation).
-- `Mass::ProfileRPA < Mass::Profile` (Selenium/AdsPower automation helpers: `resolve_dual_url`, `start_headless_server`, `driver`, `screenshot`, `snapshot`, `scroll_down`, `one_tab`, `automatic_downloads`, `wait_for_file`).
-
-### 9. Extension `lib/stubs.rb`
-
-My.SaaS core loads its own `lib/stubs.rb` (extension and funnel stubs). ConnectionSphere extensions (`mass.account`, `mass.commons`, `mass.subaccount`) include an `extensions/<extension>/lib/stubs.rb` placeholder with this comment:
-
-```ruby
-# All stub classes are defined in the repositories: mass-client and mass-sdk.
-```
-
-Extension background processes explicitly require these files (for example `require 'extensions/mass.commons/lib/stubs'` and `require 'extensions/mass.subaccount/lib/stubs'`). In the current `app.rb`, extension `lib/stubs.rb` files are not required automatically during app boot (only root `lib/stubs.rb`, extension `main.rb`, extension `lib/skeletons.rb` and extension `app.rb` are loaded).
+My.SaaS core loads its own `lib/stubs.rb` (extension and funnel stubs). Extensions may include an `extensions/<extension>/lib/stubs.rb` file to define or require their own client stub classes. Extension background processes explicitly require this file (for example `require 'extensions/<extension>/lib/stubs'`). In the current `app.rb`, extension `lib/stubs.rb` files are not required automatically during app boot (only root `lib/stubs.rb`, extension `main.rb`, extension `lib/skeletons.rb` and extension `app.rb` are loaded).
 
 If your extension defines its own stub classes, put them in `extensions/<extension>/lib/stubs.rb` (and require any per-file stub classes from there):
 
@@ -422,7 +317,7 @@ puts Mass::Note.object_name
 # => note
 ```
 
-### 10. Technical Reference
+### 9. Technical Reference
 
 1. **URL composition:** `BlackStack::API.post(endpoint:, params: {})` posts JSON to `#{api_url}:#{api_port}/api#{api_version}/#{endpoint}.json`, adding `params['api_key'] = api_key`.
 2. **Error handling:** `BlackStack::API.post` rescues transport/JSON errors and returns `{'status' => e.message, 'value' => e.to_console}`. `BlackStack::Base` raises `RuntimeError` when `ret['status'] != 'success'`.
@@ -436,4 +331,3 @@ puts Mass::Note.object_name
    - `BlackStack::Base` has no class method `errors`, although the `errors` endpoint exists; calling `Mass::Note.errors(...)` raises `NoMethodError`.
    - `BlackStack::Base#update_status` (instance) calls `self.class.update(self.desc)` instead of `self.class.update_status(self.desc)`.
    - `views/api1.0/error.erb` uses a string `'status'` key while `@return_message` starts with a symbol `:status` key, so error JSON responses can contain duplicate `status` keys.
-   - `Mass.set(subaccount:)` calls `/api1.0/resolve/get.json`, which requires `BlackStack::MySaaS::SubAccount`; that model is defined by the `mass.account` extension, not by the core repository.
