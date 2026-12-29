@@ -48,7 +48,6 @@ What this command does:
 6. Creates an initial commit.
 7. Pushes the initial commit to your fork (unless `--skip-push` is used).
 
-> **Known issues (current `add-extension.rb`):** on some environments the script fails with `TypeError: no implicit conversion of nil into String` from `Open3.capture3(..., chdir: nil)` inside `run_cmd`. In addition, `replace_placeholders` walks the `.git/` directory, which can corrupt `.git/index` when placeholder-named folders exist (for example `public/<![...]>`). These command examples require those glitches to be fixed first.
 
 ### 3. Prerequisites
 

@@ -456,7 +456,7 @@ begin
 
   set(:api_track) do |_|
     condition do
-      content_type :json
+      content_type 'application/json;charset=utf-8'
 
       # 1) read + rewind raw body so route can still parse it
       s = request.body.read
@@ -547,7 +547,7 @@ begin
   # condition: api_key parameter is required too for the access points
   set(:api_key) do |*roles|
     condition do
-      content_type :json
+      content_type 'application/json;charset=utf-8'
 
       # 1) read + rewind raw body so route can still parse it
       s = request.body.read
@@ -700,22 +700,22 @@ begin
   end
 
   post '/ajax/set_preference.json', :auth => true, :agent => /(.*)/ do
-    content_type :json
+    content_type 'application/json;charset=utf-8'
     erb :'views/ajax/set_preference'
   end
 
   post '/ajax/set_many_preference.json', :auth => true, :agent => /(.*)/ do
-    content_type :json
+    content_type 'application/json;charset=utf-8'
     erb :'views/ajax/set_many_preference'
   end
 
   post '/ajax/get_preference.json', :auth => true, :agent => /(.*)/ do
-    content_type :json
+    content_type 'application/json;charset=utf-8'
     erb :'views/ajax/get_preference'
   end
 
   post '/ajax/get_many_preference.json', :auth => true, :agent => /(.*)/ do
-    content_type :json
+    content_type 'application/json;charset=utf-8'
     erb :'views/ajax/get_many_preference'
   end
 
@@ -1090,7 +1090,8 @@ begin
   # reference: https://github.com/leandrosardi/mysaas/issues/33
   print 'Setting up extensions entries... '
   BlackStack::Extensions.extensions.each { |e|
-    require "extensions/#{e.name.downcase}/app.rb"
+    path = "extensions/#{e.name.downcase}/app.rb"
+    require path if File.exist?(path)
   }
   puts 'done'.green
 

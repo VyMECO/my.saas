@@ -27,6 +27,7 @@ BlackStack::Drainer.set(
 ```ruby
 BlackStack::Drainer.add_steps([
 	{ table: :movement, action: :delete },
+	# Delete child tables (such as invoice_item, see section 2) before their parents
 	{ table: :invoice, action: :delete },
 	{ table: :subscription, action: :delete }
 ])
@@ -44,7 +45,7 @@ The step examples in sections 2-5 use tables such as `trigger` and `rule_instanc
 
 ### 2. Custom DataSet Functions
 
-Complex joins can be handled with `:dataset_function` just like the `invoice_item` step shown here:
+Complex joins can be handled with `:dataset_function` just like the `invoice_item` step shown here. Register child tables like `invoice_item` before their parent `invoice`, otherwise the parent deletion removes the rows the join relies on:
 
 ```ruby
 BlackStack::Drainer.add_steps([
@@ -148,5 +149,4 @@ BlackStack::Drainer.set(
 )
 ```
 
-Note: in the current version, `BlackStack::Drainer.set` does not accept the `:after_draining_hook` keyword yet (it raises `ArgumentError: unknown keyword: :after_draining_hook`). The hook is stored in the drainer setup hash and invoked by `BlackStack::Drainer.run`, so this example requires the pending fix in `Drainer.set`.
 

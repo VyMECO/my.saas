@@ -170,7 +170,7 @@ puts BlackStack::Funnel.ga_head_code
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
 
-        gtag('config', 'G-L6ZL9C2LRH');
+        gtag('config', 'G-TEST123456');
       </script>
 ```
 
@@ -187,7 +187,6 @@ puts BlackStack::Funnel.ga_head_code
 # => <!-- NO GA CONFIGURED -->
 ```
 
-> **Known issue:** in the current `ga_head_code` implementation, `:ga` is interpolated only in the `gtag/js?id=...` script URL; the `gtag('config', '...')` line still contains the hardcoded measurement ID `G-L6ZL9C2LRH`. Until this is fixed, configuring a different `:ga` value does not change that line.
 
 ### 6. reCAPTCHA v2
 
@@ -240,7 +239,6 @@ My.SaaS consumes the `funnels.main` funnel in these places:
 
 `url_plans` and `url_to_go_free` are available to funnel procs, extensions, and custom screens (for example, to chain `url_after_signup` to `url_plans`). The login and signup filters honor a `session['redirect_on_success']` value before falling back to the funnel URL.
 
-> **Known issue:** in the current `views/filter_signup.erb`, `redirect_on_success` is initialized with `url_root` when `redirect_on_error` is empty, so `url_after_signup` may be bypassed after sign-up if `url_after_signup` differs from `url_root`.
 
 ### 8. Technical Reference
 

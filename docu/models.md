@@ -137,6 +137,7 @@ require './config'
 
 DB = BlackStack.db_connect
 require 'lib/skeletons'
+require 'extensions/mass.notes/lib/skeletons'
 
 account = BlackStack::MySaaS::Account.first
 user = BlackStack::MySaaS::User.where(:id_account => account.id).first
@@ -536,12 +537,13 @@ p Mass::Note.facebook_company_errors({'facebook' => 'https://web.facebook.com/ac
 puts Mass::Note.normalize_email('  User@Example.COM ')
 # => user@example.com
 puts Mass::Note.normalize_domain('HTTPS://WWW.Example.com/path?x=1#frag')
-# => example.com/path
+# => example.com
+puts Mass::Note.normalize_domain('https://example.com:8080/path/x?q=1#f')
+# => example.com
 puts Mass::Note.normalize_domain('example.com/')
 # => example.com
 ```
 
-> **Known limitation:** `normalize_domain` removes the scheme, `www.`, query string, fragment and trailing slash, but it keeps the URL path (`example.com/path` in the example above).
 
 #### 4.9 `string_errors` and `domain_errors`
 
@@ -635,11 +637,11 @@ p Mass::Note.color_errors({'color_code' => :blue})
 # => []
 p Mass::Note.color_errors({'color_code' => :notacolor})
 # => ["The color_code for Note must be a valid key from the palette."]
+p Mass::Note.color_errors({'color_code' => 'notacolor'})
+# => ["The color_code for Note must be a valid key from the palette."]
 p Mass::Note.color_errors({'color_code' => 123})
 # => ["The color_code for Note must be a symbol or string."]
 ```
-
-> **Known limitations:** `color_errors` only validates palette membership when `color_code` is a `Symbol`; an unknown `String` value such as `'notacolor'` returns `[]`. Also, the model must `extend BlackStack::Palette` before calling `color_errors`, otherwise a `Symbol` value raises `NameError` because `pallette` is not defined.
 
 ### 5. Storage, Status and Other Modules
 
@@ -800,7 +802,7 @@ puts Mass::Task.tristate_code(:no)
 3. **Soft delete:** `base_list` and `find` examples filter `delete_time => nil`. Use `find2` (without that filter) when implementing `upsert2`.
 4. **Validation chain:** `self.errors(h)` should return an array of human-readable messages. `insert`, `upsert` and `base_update` raise or return them; do not call `save` when `in_memory_only` is true.
 5. **`manage_done_time`:** only models with `status` and `done_time` columns should pass `manage_done_time: true` to `base_update`.
-6. **`status_code(nil)`:** `Status.status_code`, `DomainProtocol.domain_protocols_code` and `Tristate.tristate_code` call `key.to_sym`; passing `nil` raises `NoMethodError`. Guard optional values with `if h['status']` as shown in the example models.
-7. **`normalize_domain`:** strips scheme, `www.`, query, fragment and trailing slash, but keeps any path segment (see Known limitation in section 4.8).
+6. **`status_code(nil)`:** `Status.status_code`, `DomainProtocol.domain_protocols_code` and `Tristate.tristate_code` return `nil` when the key is `nil` or unknown. Guard optional values with `if h['status']` as shown in the example models.
+7. **`normalize_domain`:** strips scheme, `www.`, port, path, query, fragment and trailing slash, returning only the host (section 4.8).
 8. **Naming uniqueness:** `naming_errors` validates presence, string type and length; uniqueness is not enforced by the helper in the current implementation.
 9. **Module loading:** every model file under `extensions/<extension>/models/skeleton/` must be explicitly required in `extensions/<extension>/lib/skeletons.rb`. My.SaaS requires all extension `lib/skeletons.rb` files during boot; model files not required there are not loaded.

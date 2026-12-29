@@ -10,7 +10,7 @@ e = BlackStack::Extensions::extensions.select { |e| e.name.downcase==@service.to
 		if services.size > 1
 		%>
 		<a href="/dashboard">
-			<img src='/<%=@service%>/images/logo.png' title='<%=@service.capitalize%>' style='width:50px;margin-top:10px;'/>
+			<img src='/<%=@service%>/images/logo.png' title='<%=@service.to_s.capitalize%>' style='width:50px;margin-top:10px;'/>
 		</a>
 		<%
 		end # if services.size > 1

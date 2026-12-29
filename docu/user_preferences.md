@@ -298,8 +298,5 @@ The header also uses server-side preferences for layout (`dark`, `#{path}_tab`, 
 4. **`x = nil`:** skips `set_value`/save and returns the current value. `false`, `0`, `0.0` and `''` are not `nil`, so they do update the preference.
 5. **`pref` alias:** `pref(name:, default:, value: nil)` is a keyword-argument wrapper around `preference`.
 6. **Persistence:** each update calls `p.save`; there is no in-memory cache between calls.
-7. **Known issues:**
-   - The AJAX preference views (`get_preference.erb`, `set_preference.erb`, `get_many_preference.erb`, `set_many_preference.erb`) initialize `return_message['status'] = 'success'` but set `return_message[:status]` in `rescue`, producing duplicate JSON `status` keys on errors (e.g. `{"status":"success","status":"value and default must be of the same type"}`).
-   - These AJAX endpoints respond with `Content-Type: text/html;charset=utf-8` instead of `application/json`.
-   - `views/templates/header.erb` and `views/templates.classic/header.erb` contain leftover debug `console.log` statements (for example `console.log("HOLA-1-a")`) in the preference JS.
-   - The `preference_history` table exists in the schema but is not populated by the current `Preference` model.
+7. **AJAX responses:** the `/ajax/*preference*.json` endpoints return a single `status` key and respond with `Content-Type: application/json;charset=utf-8`.
+8. **Note:** the `preference_history` table exists in the schema but is not populated by the current `Preference` model.

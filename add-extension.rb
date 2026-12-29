@@ -349,6 +349,7 @@ run_cmd('git', 'clone', clone_url, repo_dir)
 
 replacements = {
   '<!your-github-repo-name-for-this-extension!>' => extension_slug,
+  '%3C!your-github-repo-name-for-this-extension!%3E' => extension_slug,
   '<!your-github-username!>' => github_user,
   '<!extension-description-here!>' => opts[:description],
   '<first-sequel-class-name>' => opts[:model_class]

@@ -270,10 +270,7 @@ My.SaaS defines the generic `/api1.0/:object/{page,count,get,get_many,errors,ins
 ### 8. Technical Reference
 
 1. **`BlackStack::API.set_server(classes: {})`** merges entries into the class variable `@@classes`; `BlackStack::API.classes` exposes the current map. It has no validation and no per-account scoping.
-2. **Extension route loading:** `app.rb` requires `extensions/<extension>/main.rb`, `extensions/<extension>/lib/skeletons.rb`, then `extensions/<extension>/app.rb` (inside the boot `begin/rescue LoadError`), after core routes.
+2. **Extension route loading:** `app.rb` requires `extensions/<extension>/main.rb`, `extensions/<extension>/lib/skeletons.rb`, then `extensions/<extension>/app.rb` when the file exists, after core routes.
 3. **Response envelope:** `:api_key` conditions initialize `@return_message = {}` and `@return_message[:status] = 'success'`; views return `@return_message.to_json`. On success the JSON has `status: "success"` plus `result`/`results`/`total` fields; on rescued business errors the `status` field carries the message.
-4. **Current known issues (to be fixed):**
-   - JSON responses from generic and custom API endpoints are sent with `Content-Type: text/html;charset=utf-8` because the views/routes never call `content_type :json` (verified with `curl -D -`). Clients parse the body as JSON regardless, but the header should be `application/json`.
-   - The `:api_key` condition rejects every non-`POST` request, so `GET` routes declared with `:api_key => true` are unreachable (e.g. `get '/api1.0/ping.json', :api_key => true` in `app.rb` and `get '/api1.0/set_openai_api_key.json', :api_key => true` in `slave/extensions/mass.subaccount/app.rb:62`).
-   - Generic endpoint bugs already tracked in issue #20 (`/api1.0/:object/errors.json` missing view, `get_many.erb` and `update_status.erb` syntax errors, `account_value.erb` non-sysowner error, duplicate JSON `status` keys from mixing symbol/string keys in `@return_message`).
+4. **Responses and methods:** all `:api_key` and `:api_track` endpoints respond with `Content-Type: application/json;charset=utf-8`. `:api_key` accepts `POST` requests with a JSON body and also `GET` requests with `api_key` in the query string.
 5. **Testing:** exercise published models with `curl` or `mass-client` ([API Stubs](api_stubs.md)); for authenticated endpoints send the `api_key` in the JSON body with `POST`, and for tracked webhooks inspect the `api_call` row.
