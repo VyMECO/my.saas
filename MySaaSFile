@@ -29,7 +29,7 @@ MAX_THREADS = 16
 # => this constant is concatenated. 
 #
 # -----------------------------------------------------------------------------
-APP_DOMAIN = '127.0.0.1' # BlackStack.sandbox? ? '127.0.0.1' : '!!domain'
+APP_DOMAIN = '!!domain' # BlackStack.sandbox? ? '127.0.0.1' : '!!domain'
 APP_NAME = 'My.SaaS'
 APP_SHORT_NAME = 'mysaas'
 
@@ -41,7 +41,7 @@ COMPANY_NAME = 'My First SaaS'
 COMPANY_TYPE = '-'
 COMPANY_ADDRESS = '1287 Foo Street, Office 3B, Buenos Aires, Argentina'
 COMPANY_PHONE = '+54 11 5555-5555'
-COMPANY_URL = 'http://127.0.0.1' # BlackStack.sandbox? ? 'http://127.0.0.1' : 'https://<your-domain-here>'
+COMPANY_URL = (APP_DOMAIN == '127.0.0.1' || APP_DOMAIN == 'localhost') ? 'http://127.0.0.1' : 'https://' + APP_DOMAIN # BlackStack.sandbox? ? 'http://127.0.0.1' : 'https://<your-domain-here>'
 
 # Useful URLs
 TERMS_URL = 'http://127.0.0.1/terms' # Terms and Conditions URL.
@@ -49,8 +49,8 @@ PRIVACY_URL = 'http://127.0.0.1/privacy' # Privacy Policy URL.
 HELPDESK_URL = 'http://127.0.0.1/help' # Helpdesk URL.
 
 # app url
-CS_HOME_PAGE_PROTOCOL = 'http' # BlackStack.sandbox? ? 'http' : 'https'
-CS_HOME_PAGE_DOMAIN = '127.0.0.1' # BlackStack.sandbox? ? '127.0.0.1' : '!!domain'
+CS_HOME_PAGE_PROTOCOL = (APP_DOMAIN == '127.0.0.1' || APP_DOMAIN == 'localhost') ? 'http' : 'https' # BlackStack.sandbox? ? 'http' : 'https'
+CS_HOME_PAGE_DOMAIN = '!!domain' # BlackStack.sandbox? ? '127.0.0.1' : '!!domain'
 CS_HOME_PAGE_PORT = '!!port' # BlackStack.sandbox? ? '3000' : '443'
 CS_HOME_WEBSITE = CS_HOME_PAGE_PROTOCOL+'://'+CS_HOME_PAGE_DOMAIN+':'+CS_HOME_PAGE_PORT
 CS_HOME_LOGO = CS_HOME_WEBSITE + '/core/images/logo.png'

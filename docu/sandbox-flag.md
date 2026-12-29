@@ -55,7 +55,7 @@ APP_DOMAIN = BlackStack.sandbox? ? '127.0.0.1' : '!!domain'
 CS_HOME_PAGE_PROTOCOL = BlackStack.sandbox? ? 'http' : 'https'
 ```
 
-Note: In the current `MySaaSFile` template, those `BlackStack.sandbox?` switches for `APP_DOMAIN`, `COMPANY_URL`, and `CS_HOME_PAGE_*` are commented out. `APP_DOMAIN` and `CS_HOME_PAGE_DOMAIN` use `127.0.0.1`, `CS_HOME_PAGE_PROTOCOL` uses `http`, and `CS_HOME_PAGE_PORT` uses the `!!port` placeholder, which is replaced with the `:port` defined in your `BlackOpsFile` during `saas deploy`. Replace those local values when you deploy to a production domain.
+Note: In the current `MySaaSFile` template, the `BlackStack.sandbox?` switches are kept commented out. Instead, `APP_DOMAIN` and `CS_HOME_PAGE_DOMAIN` use the `!!domain` placeholder and `CS_HOME_PAGE_PORT` uses the `!!port` placeholder; `saas deploy` replaces them with the `:domain` and `:port` defined in your `BlackOpsFile`. `CS_HOME_PAGE_PROTOCOL` and `COMPANY_URL` use `http` when the domain is `127.0.0.1` or `localhost`, and `https` otherwise.
 
 ### 3. Checking `.sandbox` to Enable BreakPoints
 
