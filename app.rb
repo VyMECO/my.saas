@@ -441,8 +441,6 @@ begin
       @return_message[:status] = 'success'
 
       # this is already proccessed in the :api_key condition
-      @body = JSON.parse(request.body.read)
-
       validation_api_key = @body['api_key'].to_s.to_guid.downcase
 
       if validation_api_key != SU_API_KEY.to_s.to_guid.downcase
@@ -458,6 +456,8 @@ begin
 
   set(:api_track) do |_|
     condition do
+      content_type :json
+
       # 1) read + rewind raw body so route can still parse it
       s = request.body.read
       request.body.rewind
@@ -547,29 +547,27 @@ begin
   # condition: api_key parameter is required too for the access points
   set(:api_key) do |*roles|
     condition do
+      content_type :json
+
       # 1) read + rewind raw body so route can still parse it
       s = request.body.read
       request.body.rewind
-      
-      # 2) parse JSON (or fallback to empty hash)
-      begin
-        @body = JSON.parse(s)
-      rescue JSON::ParserError
+
+      # 2) parse JSON body for POST or query params for GET
+      if request.request_method == 'POST'
+        begin
+          @body = JSON.parse(s)
+        rescue JSON::ParserError
+          @body = {}
+        end
+      else
         @body = {}
+        params.each { |k, v| @body[k.to_s] = v }
       end
 
       # 3) resolve account UUID if api_key is present & valid
       @return_message = {}
       @return_message[:status] = 'success'
-      
-      # validate: the pages using the :api_key condition must work as post only.
-      if request.request_method != 'POST'
-        @return_message[:status] = 'Pages with an `api_key` parameter are only available for POST requests.'
-        @return_message[:value] = ""
-        halt @return_message.to_json
-      end
-
-      raise "No body" if @body.to_s.empty?
 
       if !@body.has_key?('api_key')
         # libero recursos
@@ -702,18 +700,22 @@ begin
   end
 
   post '/ajax/set_preference.json', :auth => true, :agent => /(.*)/ do
+    content_type :json
     erb :'views/ajax/set_preference'
   end
 
   post '/ajax/set_many_preference.json', :auth => true, :agent => /(.*)/ do
+    content_type :json
     erb :'views/ajax/set_many_preference'
   end
 
   post '/ajax/get_preference.json', :auth => true, :agent => /(.*)/ do
+    content_type :json
     erb :'views/ajax/get_preference'
   end
 
   post '/ajax/get_many_preference.json', :auth => true, :agent => /(.*)/ do
+    content_type :json
     erb :'views/ajax/get_many_preference'
   end
 
@@ -1032,7 +1034,7 @@ begin
   end
 
   post "/api1.0/:object/errors.json", :api_key => true do
-    erb :"views/api1.0/errors"
+    erb :"views/api1.0/error"
   end
 
   post "/api1.0/:object/insert.json", :api_key => true do

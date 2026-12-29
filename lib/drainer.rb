@@ -255,7 +255,8 @@ module BlackStack
             batch_size: nil,
             account_auto_delete: nil,
             steps: [],
-            days_to_keep: nil
+            days_to_keep: nil,
+            after_draining_hook: nil
         )
             if batch_size
                 # validate: batch_size must be a positive integer
@@ -282,6 +283,10 @@ module BlackStack
                 # validate: days_to_keep must be a positive integer
                 raise 'days_to_keep must be a positive integer' unless days_to_keep.is_a?(Integer)
                 @@setup[:days_to_keep] = days_to_keep
+            end
+            if after_draining_hook
+                raise 'after_draining_hook must be a lambda' unless after_draining_hook.is_a?(Proc)
+                @@setup[:after_draining_hook] = after_draining_hook
             end
         end # set
 
@@ -321,8 +326,8 @@ module BlackStack
                     )
                     l.logf 'done'.green
                     accounts_to_delete = h[:account_auto_delete].call(
-                        limit: PARSER.value('auto_deletion_batch_size'), 
-                        days: PARSER.value('auto_deletion_inactivity_days')
+                        limit: auto_deletion_batch_size, 
+                        days: auto_deletion_inactivity_days
                     )
                 end # while
             end # if h[:account_auto_delete]

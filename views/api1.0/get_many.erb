@@ -13,7 +13,7 @@ begin
     ids.each { |id| noids << id if !id.guid? }
     raise "ids #{noids.join(", ")} are not a guids" if noids.size > 0
 
-    a = []]
+    a = []
     if @account.sysowner?
         a = cls.where(:id => ids, :delete_time => nil).all
     else
@@ -22,9 +22,9 @@ begin
 
     raise "no objects found" if a.size == 0
     raise "not all objects found" if a.size < ids.size
-    @return_message['result'] = a.map { |o| o.to_h }
+    @return_message[:result] = a.map { |o| o.to_h }
 rescue Exception => e
-    @return_message['status'] = @body['backtrace'] ? e.to_console : e.message
+    @return_message[:status] = @body['backtrace'] ? e.to_console : e.message
 end
 return @return_message.to_json
 %>

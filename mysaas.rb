@@ -167,9 +167,9 @@ end
 def params_to_session(path=nil)
     params.each do |key, value|
       if path.nil?
-        session["#{key.to_s}"] = value if key != :password && key != :new_password
+        session["#{key.to_s}"] = value if key.to_s != "password" && key.to_s != "new_password"
       else
-        session["#{path}.#{key.to_s}"] = value if key != :password && key != :new_password
+        session["#{path}.#{key.to_s}"] = value if key.to_s != "password" && key.to_s != "new_password"
       end
     end
 end

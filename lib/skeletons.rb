@@ -362,6 +362,7 @@ module BlackStack
 
         # return position of the array self.states, with the key.to_sym value
         def status_code(key)
+            return nil if key.nil?
             self.statuses.index(key.to_sym)
         end # def self.access
     end # module Status
@@ -375,11 +376,30 @@ module BlackStack
 
         # return position of the array self.domain_protocols, with the key.to_sym value
         def domain_protocols_code(key)
+            return nil if key.nil?
             self.domain_protocols.index(key.to_sym)
         end # def self.domain_protocols_code
     end # module DomainProtocol
 
     module Validation
+        def self.fetch_with_redirects(uri_str, limit = 5)
+            raise ArgumentError, "Too many HTTP redirects" if limit == 0
+        
+            uri = URI(uri_str)
+            response = Net::HTTP.get_response(uri)
+        
+            case response
+            when Net::HTTPSuccess then
+                response
+            when Net::HTTPRedirection then
+                location = response["location"]
+                target = URI.join(uri.to_s, location).to_s
+                fetch_with_redirects(target, limit - 1)
+            else
+                response
+            end
+        end
+        
         INDEED_COMPANY_PATTERN = /^https\:\/\/(www\.)?indeed\.com\/cmp\//
         APOLLO_COMPANY_PATTERN = /^https\:\/\/app\.apollo\.io\/\#\/organizations\//
 
@@ -413,30 +433,13 @@ module BlackStack
         
         # validate the values of some specific keys are valid URLs.
         def url_errors(h={}, keys:)
-            def fetch_with_redirects(uri_str, limit = 5)
-                raise ArgumentError, 'Too many HTTP redirects' if limit == 0
-                
-                uri = URI(uri_str)
-                response = Net::HTTP.get_response(uri)
-                
-                case response
-                when Net::HTTPSuccess then
-                response
-                when Net::HTTPRedirection then
-                location = response['location']
-                fetch_with_redirects(location, limit - 1)
-                else
-                response
-                end
-            end
-
             ret = []
             keys.each do |k|
                 unless h[k.to_s].nil? || h[k.to_s].to_s.empty?
                     # validate the URL is reachable
                     if h[k.to_s].to_s.valid_url?
                         begin
-                            response = fetch_with_redirects(h[k.to_s])
+                            response = BlackStack::Validation.fetch_with_redirects(h[k.to_s])
                             if response.is_a?(Net::HTTPSuccess)
                                 # ok
                             else
@@ -446,7 +449,7 @@ module BlackStack
                             ret << "The #{k} '#{h[k.to_s]}' for #{self.name.gsub('Mass::', '')} is not reachable. (#{e.message})"
                         end
                     elsif h[k.to_s].to_s.valid_filename?
-                        ret << "The #{k} '#{h[k.to_s].to_s}' for #{self.name.gsub('Mass::', '')} is not reachable." if !File.exists?(h[k.to_s].gsub(/^file\:\/\//, '/'))
+                        ret << "The #{k} '#{h[k.to_s].to_s}' for #{self.name.gsub('Mass::', '')} is not reachable." if !File.exist?(h[k.to_s].gsub(/^file\:\/\//, '/'))
                     else
                         ret << "The #{k} '#{h[k.to_s].to_s}' for #{self.name.gsub('Mass::', '')} is not a valid URL or File."
                     end
@@ -606,22 +609,11 @@ module BlackStack
         # get domain from url using URI
         def normalize_domain(url)
             url = url.to_s.strip.downcase
-            # remove query string parameters
-            url = url.gsub(/\?.*$/, '')
-            # remove # at the end
-            url = url.gsub(/\#.*$/, '')
-            # add 'http' at the begining if it doesn't exists
-            url = "http://#{url}" if !url.match(/^http(s)?\:\//)
-            # remove 'www.'
-            url = url.gsub(/^http(s)?\:\/\/(www\.)?/, '')
-            # add 'www.' at the begining if it doesn't exist
-            url = url.gsub(/^http(s)?\:\/\/(web\.)?/, '')
-            # remove the last '/' if it exists
-            url = url.gsub(/\/$/, '')
-            # remove protoco
-            url = url.gsub(/^http\:\/\//, '')
-            url = url.gsub(/^https\:\/\//, '')
-            return url.to_s.downcase
+            url = url.sub(%r{^[a-z][a-z0-9+.-]*://}, '')
+            url = url.split(/[\/?#]/).first.to_s
+            url = url.sub(/^www\./, '')
+            url = url.sub(/:\d+\z/, '')
+            return url
         end
 
         # validate the values of some specific keys are valid strings
@@ -736,8 +728,17 @@ module BlackStack
         # return an array of error messages regarding the color of the object.
         def color_errors(h={})
             ret = []
-            ret << "The color_code for #{self.name.gsub('Mass::', '')} must be a symbol or string." if h['color_code'] && !h['color_code'].is_a?(Symbol) && !h['color_code'].is_a?(String)
-            ret << "The color_code for #{self.name.gsub('Mass::', '')} must be a valid key from the palette." if h['color_code'] && h['color_code'].is_a?(Symbol) && !pallette.keys.include?(h['color_code'].to_sym)
+            return ret if h['color_code'].nil?
+            unless h['color_code'].is_a?(Symbol) || h['color_code'].is_a?(String)
+                ret << "The color_code for #{self.name.gsub('Mass::', '')} must be a symbol or string."
+                return ret
+            end
+            keys = if self.respond_to?(:pallette)
+                self.pallette.keys
+            else
+                Object.new.extend(BlackStack::Palette).pallette.keys
+            end
+            ret << "The color_code for #{self.name.gsub('Mass::', '')} must be a valid key from the palette." unless keys.map(&:to_s).include?(h['color_code'].to_s)
             return ret
         end # def color_errors
 
@@ -753,6 +754,7 @@ module BlackStack
         end
 
         def tristate_code(key)
+            return nil if key.nil?
             self.tristates.index(key.to_sym)
         end
     end

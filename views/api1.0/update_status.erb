@@ -12,11 +12,14 @@ begin
         o = cls.where(:id=>desc['id'], :id_account=>@account.id).first
     end
     raise "id not found" if o.nil?
-    o.status = class.status_code(desc['status'].to_sym)
+    raise "status is required" if desc['status'].nil?
+    status_code = cls.status_code(desc['status'])
+    raise "invalid status" if status_code.nil?
+    o.status = status_code
     o.error_description = desc['error_description']
     o.save
 rescue Exception => e
-    @return_message['status'] = @body['backtrace'] ? e.to_console : e.message
+    @return_message[:status] = @body['backtrace'] ? e.to_console : e.message
 end
 return @return_message.to_json
 %>

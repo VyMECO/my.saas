@@ -8,9 +8,9 @@ begin
     else
         n = cls.where(:id_account => @account.id, :delete_time => nil).count
     end
-    @return_message['result'] = n
+    @return_message[:result] = n
 rescue Exception => e
-    @return_message['status'] = @body['backtrace'] ? e.to_console : e.message
+    @return_message[:status] = @body['backtrace'] ? e.to_console : e.message
 end
 return @return_message.to_json
 %>

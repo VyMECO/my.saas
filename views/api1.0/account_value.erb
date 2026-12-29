@@ -10,11 +10,11 @@ begin
         raise "Account (#{@body['id_account'].to_s}) not found." if a.nil?
     # for non sysowner it is assigned to his account
     else # !@account.sysowner?
-        a = @account.id
+        a = @account
     end
-    @return_message['result'] = a[field.to_sym]
+    @return_message[:result] = a[field.to_sym]
 rescue Exception => e
-    @return_message['status'] = @body['backtrace'] ? e.to_console : e.message
+    @return_message[:status] = @body['backtrace'] ? e.to_console : e.message
 end
 return @return_message.to_json
 %>

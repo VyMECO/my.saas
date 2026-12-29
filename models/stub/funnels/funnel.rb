@@ -29,7 +29,7 @@ module BlackStack
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
       
-        gtag('config', 'G-L6ZL9C2LRH');
+        gtag('config', '#{@@ga}');
       </script>"
     end
 

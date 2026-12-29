@@ -340,7 +340,6 @@ pool3 = @login.user.preference("#{path}_pool3", 'expanded', params[:pool3])
 	function setPreference(name, deflt, value, successCallBack = undefined, errorCallBack = undefined) {
 		// --- dummy‐stub (no network) commented out ---
 		/*
-		console.log('Dummy setPreference (promise):', { name, default: deflt, value });
 		const fakeResponse = { status: 'success', name, value };
 		return Promise.resolve(fakeResponse)
 			.then(data => {
@@ -350,18 +349,14 @@ pool3 = @login.user.preference("#{path}_pool3", 'expanded', params[:pool3])
 			if (typeof errorCallBack === 'function') errorCallBack(err);
 			});
 		*/
-console.log("HOLA-1-a");
 		// branch based on mode
 		if (window.PREFERENCE_MODE === 'nothing') {
-			console.log('⚪️ [nothing] setPreference – returning default response');
 			const resp = { status: 'success', name, value };
 			if (typeof successCallBack === 'function') successCallBack(resp);
 			return Promise.resolve(resp);
 		}
 		else if (window.PREFERENCE_MODE === 'session') {
-			console.log('💾 [session] setPreference – saving to sessionStorage');
 			try {
-console.log(`-----> SET-VALUE:${name}=${value} (${typeof value})`);
 				sessionStorage.setItem(`preference_${name}`, JSON.stringify({ value }));
 				const resp = { status: 'success', name, value };
 				if (typeof successCallBack === 'function') successCallBack(resp);
@@ -373,7 +368,6 @@ console.log(`-----> SET-VALUE:${name}=${value} (${typeof value})`);
 			}
 		}
 		else if (window.PREFERENCE_MODE === 'database') {
-			console.log('🌐 [database] setPreference – sending AJAX');
 			const data = { name: name, default: deflt, value: value };
 			return fetch('/ajax/set_preference.json', {
 				method: 'POST',
@@ -412,23 +406,19 @@ console.log(`-----> SET-VALUE:${name}=${value} (${typeof value})`);
 	function getPreference(name, deflt, successCallBack = undefined, errorCallBack = undefined) {
 		// --- dummy‐stub (always deflt) commented out ---
 		/*
-		console.log('💤 Dummy getPreference:', { name, default: deflt });
 		return Promise.resolve(deflt);
 		*/
 
 		// branch based on mode
 		if (window.PREFERENCE_MODE === 'nothing') {
-			console.log('⚪️ [nothing] getPreference – returning default');
 			if (typeof successCallBack === 'function') successCallBack(deflt);
 			return Promise.resolve(deflt);
 		}
 		else if (window.PREFERENCE_MODE === 'session') {
-			console.log('💾 [session] getPreference – reading from sessionStorage');
 			try {
 				const raw = sessionStorage.getItem(`preference_${name}`);
 				const value = raw !== null ? JSON.parse(raw).value : deflt;
 				if (typeof successCallBack === 'function') successCallBack(value);
-console.log(`-----> GET-VALUE:${name}=${value} (${typeof value})`);
 				return Promise.resolve(value);
 			}
 			catch (err) {
@@ -437,7 +427,6 @@ console.log(`-----> GET-VALUE:${name}=${value} (${typeof value})`);
 			}
 		}
 		else if (window.PREFERENCE_MODE === 'database') {
-			console.log('🌐 [database] getPreference – sending AJAX');
 			const data = { name: name, default: deflt };
 			return fetch('/ajax/get_preference.json', {
 			method: 'POST',
@@ -556,7 +545,6 @@ console.log(`-----> GET-VALUE:${name}=${value} (${typeof value})`);
 				throw new Error(`Error setting multiple preferences: ${data.status}`);
 			} else {
 				// Preferences updated successfully
-				console.log('Multiple preferences updated successfully.');
 				return;
 			}
 		})

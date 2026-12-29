@@ -1,31 +1,20 @@
 <%
-@return_message = {}
-@return_message['status'] = 'success'
 begin
     object = params[:object]
     cls = BlackStack::API.classes[object.to_sym]
     ids = @body['ids']
-    
-    raise "ids is empty" if ids.nil? || ids.empty?
 
-    if @account.sysowner?
-        DB.execute("
-            UPDATE \"#{cls.table_name.to_s.to_sql}\"
-            SET delete_time = '#{now}'
-            WHERE delete_time IS NULL
-            AND \"id\" IN ('#{ids.join("', '")}')
-        ")
-    else
-        DB.execute("
-            UPDATE \"#{cls.table_name.to_s.to_sql}\"
-            SET delete_time = '#{now}'
-            WHERE delete_time IS NULL
-            AND \"id\" IN ('#{ids.join("', '")}')
-            AND \"id_account\" = '#{@account.id}' 
-        ")
-    end
+    raise "ids is required" if ids.nil?
+    raise "ids must be an array" unless ids.is_a?(Array)
+    raise "ids is empty" if ids.empty?
+    raise "ids must be an array of GUIDs" unless ids.all? { |id| id.is_a?(String) && id.guid? }
+
+    ds = cls.where(:id => ids, :delete_time => nil)
+    ds = ds.where(:id_account => @account.id) unless @account.sysowner?
+    n = ds.update(delete_time: now)
+    @return_message[:result] = n
 rescue Exception => e
-    @return_message['status'] = @body['backtrace'] ? e.to_console : e.message
+    @return_message[:status] = @body['backtrace'] ? e.to_console : e.message
 end
 return @return_message.to_json
 %>

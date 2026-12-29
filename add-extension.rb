@@ -31,7 +31,8 @@ def abort_with(message)
 end
 
 def run_cmd(*args, chdir: nil)
-  stdout, stderr, status = Open3.capture3(*args, chdir: chdir)
+  cmd_opts = chdir ? { chdir: chdir } : {}
+  stdout, stderr, status = Open3.capture3(*args, **cmd_opts)
   return stdout if status.success?
 
   details = []
@@ -209,13 +210,11 @@ rescue JSON::ParserError
 end
 
 def replace_placeholders(root_dir:, replacements:)
-  entries = Dir.glob(File.join(root_dir, '**', '*'), File::FNM_DOTMATCH)
-               .reject { |path| File.basename(path) == '.' || File.basename(path) == '..' }
+  files = Dir.glob(File.join(root_dir, '**', '*'), File::FNM_DOTMATCH)
+             .reject { |path| File.basename(path) == '.' || File.basename(path) == '..' }
+             .reject { |path| path.split(File::SEPARATOR).include?('.git') }
 
-  # Deepest paths first so renaming children does not break traversal.
-  entries.sort_by! { |path| -path.length }
-
-  entries.each do |path|
+  files.each do |path|
     next unless File.file?(path)
 
     begin
@@ -230,13 +229,21 @@ def replace_placeholders(root_dir:, replacements:)
     File.write(path, updated) if updated != content
   end
 
-  entries.each do |path|
-    new_path = path.dup
-    replacements.each { |from, to| new_path = new_path.gsub(from, to) }
-    next if new_path == path
+  rename_placeholders_recursive(root_dir, replacements)
+end
 
-    FileUtils.mkdir_p(File.dirname(new_path))
-    FileUtils.mv(path, new_path)
+def rename_placeholders_recursive(dir, replacements)
+  Dir.children(dir).each do |entry|
+    next if entry == '.git' || entry == '.' || entry == '..'
+
+    path = File.join(dir, entry)
+    new_entry = entry.dup
+    replacements.each { |from, to| new_entry = new_entry.gsub(from, to) }
+    new_path = File.join(dir, new_entry)
+
+    File.rename(path, new_path) if new_path != path && !File.exist?(new_path)
+
+    rename_placeholders_recursive(new_path, replacements) if File.directory?(new_path)
   end
 end
 

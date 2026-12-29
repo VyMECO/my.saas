@@ -21,10 +21,10 @@ module BlackStack
                     errors << ":icon must be a symbol" if !h[:icon].is_a?(Symbol)
 
                     # if :screen exists, it must be a symbol
-                    error << ":screen must be a string" if h[:screen] && !h[:screen].is_a?(Symbol)
+                    errors << ":screen must be a string" if h[:screen] && !h[:screen].is_a?(Symbol)
 
                     # if :items exists, it must be an array
-                    error << ":items must be an array" if h[:items] && !h[:items].is_a?(Array)
+                    errors << ":items must be an array" if h[:items] && !h[:items].is_a?(Array)
 
                     # either :screen or :items must exist
                     errors << ":screen or :items is required" if !h[:screen] && !h[:items]
