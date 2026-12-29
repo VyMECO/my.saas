@@ -8,7 +8,7 @@
 # API key of My.SaaS super-user
 # IMPORTANT: Replace this value by a new and unique key.
 #
-SU_API_KEY = '98c60163-5555-5555-5555-a7fa823f459f'
+SU_API_KEY = '4db9d88c-dee9-4b5a-8d36-134d38e9f763'
 
 # Used to sign and encrypt session cookies for security. This should be a long,
 # random, and unique string. In production, do NOT hardcode this — Setup it in
