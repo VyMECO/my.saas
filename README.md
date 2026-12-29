@@ -69,12 +69,12 @@ _(pending to write documentation)_
 
 The steps below were tested end-to-end on this machine (Ubuntu + Ruby 3.1.2 + PostgreSQL 14).
 
-The commands below assume the repository is at `~/my.saas`. If you cloned it somewhere else, replace `~/my.saas` with your local path.
+The commands below assume the repository is at `~/code1/my.saas`. If you cloned it somewhere else, replace `~/code1/my.saas` with your local path.
 
 1. Install gems locally in the repository:
 
 ```bash
-cd ~/my.saas
+cd ~/code1/my.saas
 bundle config set --local path 'vendor/bundle'
 bundle install
 ```
@@ -82,7 +82,7 @@ bundle install
 2. Create a local runtime config:
 
 ```bash
-cd ~/my.saas
+cd ~/code1/my.saas
 cp MySaaSFile config.rb
 ```
 
@@ -100,15 +100,15 @@ for f in $(ls sql/*.sql | sort); do PGPASSWORD=pampa psql -h 127.0.0.1 -U pampa 
 4. Enable local sandbox mode (required for HTTP local sessions/cookies):
 
 ```bash
-cd ~/my.saas
+cd ~/code1/my.saas
 touch .sandbox
 ```
 
 5. Start the web app:
 
 ```bash
-cd ~/my.saas
-export RUBYLIB=~/my.saas
+cd ~/code1/my.saas
+export RUBYLIB=~/code1/my.saas
 bundle exec ruby app.rb config=./config.rb port=3000
 ```
 

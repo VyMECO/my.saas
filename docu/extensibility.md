@@ -23,7 +23,7 @@ Create your features as independent extensions so you can keep upgrading MySaaS 
 At the end of this guide you will be able to:
 
 1. Generate a new extension repository from the official template.
-2. Clone it automatically under `~/my.saas/extensions`.
+2. Clone it automatically under `~/code1/my.saas/extensions`.
 3. Replace all template placeholders.
 4. Commit and push the initialized extension.
 5. Append it in `MySaaSFile` and load it in your app.
@@ -33,7 +33,7 @@ At the end of this guide you will be able to:
 Use the helper script in your MySaaS root:
 
 ```bash
-cd ~/my.saas
+cd ~/code1/my.saas
 export GITHUB_TOKEN='<your github personal access token>'
 ruby add-extension.rb --extension my-extension --screen dashboard
 ```
@@ -42,7 +42,7 @@ What this command does:
 
 1. Calls GitHub API and forks `leandrosardi/mysaas-extension-template` into your account.
 2. Waits until the fork is available.
-3. Clones the new repository into `~/my.saas/extensions/my-extension`.
+3. Clones the new repository into `~/code1/my.saas/extensions/my-extension`.
 4. Replaces template placeholders in files and folder names.
 5. Optionally injects screen routes into `app.rb` and creates `.erb` stubs in `views/`.
 6. Creates an initial commit.
@@ -62,14 +62,14 @@ Before running `add-extension.rb`, ensure:
 Example:
 
 ```bash
-cd ~/my.saas
+cd ~/code1/my.saas
 test -f MySaaSFile && echo ok
 ```
 
 ### 4. Minimal Extension Bootstrap
 
 ```bash
-cd ~/my.saas
+cd ~/code1/my.saas
 export GITHUB_TOKEN='<token>'
 ruby add-extension.rb --extension lead-finder
 ```
@@ -77,7 +77,7 @@ ruby add-extension.rb --extension lead-finder
 Result:
 
 1. Repository is created in your GitHub account.
-2. Local folder appears at `~/my.saas/extensions/lead-finder`.
+2. Local folder appears at `~/code1/my.saas/extensions/lead-finder`.
 3. Placeholder replacement is done.
 
 ### 5. Custom Description and First Sequel Class Name
@@ -130,8 +130,8 @@ BlackStack::Extensions.append :'lead-finder', {
 Start the app and confirm it loads without extension errors:
 
 ```bash
-cd ~/my.saas
-export RUBYLIB=~/my.saas
+cd ~/code1/my.saas
+export RUBYLIB=~/code1/my.saas
 bundle exec ruby app.rb config=./config.rb port=3000
 ```
 
@@ -181,7 +181,7 @@ Run with `--skip-fork`.
 
 ### Repository path is not the MySaaS root
 
-`add-extension.rb` requires the current working directory to contain `MySaaSFile` (it does not need to be `~/my.saas`). Either:
+`add-extension.rb` requires the current working directory to contain `MySaaSFile` (it does not need to be `~/code1/my.saas`). Either:
 
 1. Run from your actual MySaaS root folder (where `MySaaSFile` exists), or
 2. Use `--target-dir` explicitly for the destination folder.

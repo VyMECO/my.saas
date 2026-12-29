@@ -12,7 +12,7 @@ MySaaS keeps an account's data in the database for a few days after the user req
 
 ### 1. Getting started
 
-If your repository is not in `~/my.saas`, replace that path with your local project path.
+If your repository is not in `~/code1/my.saas`, replace that path with your local project path.
 
 1. Tune the global retention window in your `MySaaSFile` (or another initializer) so that `:days_to_keep` matches how long you must keep deleted records:
 
@@ -35,8 +35,8 @@ BlackStack::Drainer.add_steps([
 3. Start the drainer script (`p/drainer.rb`) or a scheduler so the loop in `BlackStack::Drainer.run` enforces the policy and prunes data once the retention window expires.
 
 ```
-cd ~/my.saas/p
-export RUBYLIB=~/my.saas
+cd ~/code1/my.saas/p
+export RUBYLIB=~/code1/my.saas
 ruby drainer.rb
 ```
 

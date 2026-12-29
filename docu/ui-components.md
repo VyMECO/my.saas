@@ -20,7 +20,7 @@ Build screens in MySaaS by reusing established extension layout patterns.
 If the extension repository already exists, you can rerun add-extension with the same extension slug and one or more screen names.
 
 ```bash
-cd ~/my.saas
+cd ~/code1/my.saas
 export GITHUB_TOKEN='<token>'
 ruby add-extension.rb --extension billing-lab --screen analytics --skip-fork --force
 ```
@@ -52,7 +52,7 @@ At the end of this guide you will be able to:
 3. You can run the web app locally.
 
 ```bash
-cd ~/my.saas
+cd ~/code1/my.saas
 export GITHUB_TOKEN='<token>'
 ```
 

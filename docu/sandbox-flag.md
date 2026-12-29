@@ -14,7 +14,7 @@ end
 
 ### 1. Creating the Flag
 
-If your repository is not in `~/my.saas`, replace that path with your local project path.
+If your repository is not in `~/code1/my.saas`, replace that path with your local project path.
 
 Put the empty `.sandbox` file into the folder that actually runs your process.
 
@@ -24,23 +24,23 @@ Put the empty `.sandbox` file into the folder that actually runs your process.
 touch .sandbox
 ```
 
-- For example: If the `mysaas_app.service` owns `/home/code1/my.saas`, create the flag there so every `systemctl restart` and related process sees it.
+- For example: If the `mysaas_app.service` owns `/home/mysaas/code1/my.saas`, create the flag there so every `systemctl restart` and related process sees it.
 
 ```
-touch /home/code1/my.saas/.sandbox
+touch /home/mysaas/code1/my.saas/.sandbox
 ```
 
 - If you prefer to run a Ruby script manually from `p/`, move the flag down to that folder so a bare `ruby notifier.rb` inherits the sandbox context too,
 
 ```
-cd ~/my.saas/p
+cd ~/code1/my.saas/p
 touch .sandbox
 ```
 
 and then run `notifier.rb` manually.
 
 ```
-export RUBYLIB=~/my.saas
+export RUBYLIB=~/code1/my.saas
 ruby notifier.rb
 ```
 
